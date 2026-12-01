@@ -1,4 +1,5 @@
 use aoc25::*;
+use std::collections::HashSet;
 
 fn fewest(input: &str) -> u64 {
     let (sqb, input) = input.split_once("]").unwrap();
@@ -23,7 +24,7 @@ fn fewest(input: &str) -> u64 {
         }
         target |= 1 << i;
     }
-    let mut visited = std::collections::HashSet::<u64>::new();
+    let mut visited = HashSet::<u64>::new();
     let mut frontier = vec![0];
     visited.insert(0);
     for generation in 1.. {
@@ -44,11 +45,48 @@ fn fewest(input: &str) -> u64 {
     0
 }
 
+type Node = Vec<u64>;
+fn adja(n: Node, t: &Node, btns: &Vec<Vec<usize>>) -> impl Iterator<Item = Node> {
+    btns.iter()
+        .map(|b| {
+            let mut nn = n.clone();
+            for br in b {
+                nn[*br] += 1;
+            }
+            nn
+        })
+        .filter(|nn| (0..nn.len()).all(|i| nn[i] <= t[i]))
+}
+
+fn joltage(input: &str) -> u64 {
+    let (_, input) = input.split_once("] ").unwrap();
+    let (btn, jlt) = input.split_once(" {").unwrap();
+    let target = jlt[..jlt.len() - 1]
+        .split(',')
+        .flat_map(str::parse)
+        .collect::<Vec<u64>>();
+    let buttons = btn
+        .split(' ')
+        .map(|s| {
+            s[1..s.len() - 1]
+                .split(',')
+                .flat_map(str::parse)
+                .collect::<Vec<usize>>()
+        })
+        .collect::<Vec<Vec<usize>>>();
+    let start: Node = vec![0; target.len()];
+    let frontier = vec![start];
+    let visited = frontier.iter().cloned().collect::<HashSet<Node>>();
+    while frontier
+    0
+}
+
 fn solve_1(input: &str) -> u64 {
     input.lines().map(fewest).sum()
 }
+
 fn solve_2(input: &str) -> u64 {
-    (input.len() - input.len()) as u64
+    input.lines().map(joltage).sum()
 }
 
 fn main() {
@@ -71,6 +109,6 @@ mod tests {
 
     #[test]
     fn test_2() {
-        assert_eq!(solve_2(TEST_INPUT), 0);
+        assert_eq!(solve_2(TEST_INPUT), 33);
     }
 }
