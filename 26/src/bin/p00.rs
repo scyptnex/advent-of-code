@@ -1,4 +1,4 @@
-use aoc25::*;
+use aoc26::*;
 
 fn solve_1(input: &str) -> u64 {
     (input.len() - input.len()) as u64

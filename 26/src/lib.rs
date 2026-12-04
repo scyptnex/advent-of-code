@@ -5,7 +5,7 @@ pub fn get_input_for_current_exe() -> String {
     let project_dir = exe
         .ancestors()
         .filter(|p| p.is_dir())
-        .find(|d| d.file_name().unwrap() == "25")
+        .find(|d| d.file_name().unwrap() == "26")
         .unwrap()
         .to_path_buf();
     let input_file = project_dir.join("input").join(exe.file_name().unwrap());
