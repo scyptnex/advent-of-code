@@ -14,4 +14,4 @@ xdg-open $URL/input
 TODAY=$PROJECT_DIR/src/bin/p${DAY}.rs
 [ -f $TODAY ] || cp $(dirname $TODAY)/p00.rs $TODAY
 
-vim $TODAY
+v $TODAY
