@@ -3,6 +3,7 @@ use aoc26::*;
 fn solve_1(input: &str) -> u64 {
     (input.len() - input.len()) as u64
 }
+
 fn solve_2(input: &str) -> u64 {
     (input.len() - input.len()) as u64
 }
