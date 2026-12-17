@@ -1,7 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
 use aoc26::*;
-use itertools::Itertools;
 
 fn solve_1(input: &str) -> u64 {
     let mut adj = HashMap::<u64, HashSet<u64>>::new();
@@ -96,12 +95,85 @@ fn solve_2x(input: &str, l1: Crd, l2: Crd, l3: Crd, id: u64) -> Crd {
         .filter(|c| corener_connected_edges[c].contains(left_repr))
         .next()
         .unwrap();
-    // 0-1 = top
-    // 1-2 = right
-    // 2-3 = bottom
-    // 4-0 = left
-    dbg!(corener_connected_edges);
-    dbg!(top_left, top_right, bottom_left);
+    let tops = corener_connected_edges[&top_left]
+        .intersection(&corener_connected_edges[&top_right])
+        .copied()
+        .collect::<HashSet<u64>>();
+    let lefts = corener_connected_edges[&top_left]
+        .intersection(&corener_connected_edges[&bottom_left])
+        .copied()
+        .collect::<HashSet<u64>>();
+    assert!(tops.len() == lefts.len()); // square
+    let side_len: i64 = tops.len() as i64 + 2;
+    let mut coords = HashMap::new();
+    let mut pieces = HashMap::new();
+    coords.insert(top_left, (0, 0));
+    pieces.insert((0, 0), top_left);
+    for r in 0..side_len {
+        for c in 0..side_len {
+            if pieces.contains_key(&(r, c)) {
+                println!("{}, {}, {}", r, c, pieces[&(r, c)]);
+                continue;
+            }
+            let nxt = if r == 0 {
+                let lefter = pieces[&(r, c - 1)];
+                *adj[&lefter]
+                    .intersection(&tops)
+                    .filter(|v| !coords.contains_key(v))
+                    .next()
+                    .unwrap_or(top_right)
+            } else if c == 0 {
+                let upper = pieces[&(r - 1, c)];
+                *adj[&upper]
+                    .intersection(&lefts)
+                    .filter(|v| !coords.contains_key(v))
+                    .next()
+                    .unwrap_or(bottom_left)
+            } else {
+                let lefter = pieces[&(r, c - 1)];
+                let upper = pieces[&(r - 1, c)];
+                *adj[&upper]
+                    .intersection(&adj[&lefter])
+                    .filter(|v| !coords.contains_key(v))
+                    .next()
+                    .unwrap()
+            };
+            coords.insert(nxt, (r, c));
+            pieces.insert((r, c), nxt);
+        }
+    }
+
+    let og1: Crd = coords[&1];
+    let og2: Crd = coords[&2];
+    let og3: Crd = coords[&3];
+    let transl = |c: Crd, t: (i64, i64, bool)| -> Crd {
+        if t.2 {
+            (c.0 * t.0, c.1 * t.1)
+        } else {
+            (c.1 * t.1, c.0 * t.0)
+        }
+    };
+    for xtf in [1, -1] {
+        for ytf in [1, -1] {
+            for stf in [true, false] {
+                let c1 = transl(og1, (xtf, ytf, stf));
+                let c2 = transl(og2, (xtf, ytf, stf));
+                let c3 = transl(og3, (xtf, ytf, stf));
+                if c1.0 - l1.0 == c2.0 - l2.0 && c1.1 - l1.1 == c2.1 - l2.1 {
+                    let xd = (l1.0 * c2.0 - l2.0 * c1.0) / (c2.0 - c1.0);
+                    let yd = (l1.1 * c2.1 - l2.1 * c1.1) / (c2.1 - c1.1);
+                    assert!(c1.0 + xd == l1.0);
+                    assert!(c2.0 + xd == l2.0);
+                    assert!(c3.0 + xd == l3.0);
+                    assert!(c1.1 + yd == l1.1);
+                    assert!(c2.1 + yd == l2.1);
+                    assert!(c3.1 + yd == l3.1);
+                    let tn = transl(coords[&id], (xtf, ytf, stf));
+                    return (tn.0 + xd, tn.1 + yd);
+                }
+            }
+        }
+    }
     (0, 0)
 }
 
